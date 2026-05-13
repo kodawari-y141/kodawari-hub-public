@@ -1,0 +1,4 @@
+# Codeowners — リポジトリ全体の既定オーナー。
+# GitHub Free + private では required status check が利かないため、
+# 「CI 緑＋オーナーレビュー」を運用上のマージ基準とする補助として使う。
+* @kodawari-y141

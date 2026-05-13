@@ -1,0 +1,54 @@
+version: 2
+
+updates:
+  # npm 依存の更新
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "Asia/Tokyo"
+    # 供給チェーン攻撃対策: 公開から N 日経過するまで更新 PR を出さない (Shai-Hulud 型の早期混入を吸収)
+    cooldown:
+      default-days: 7
+      semver-major-days: 30
+      semver-minor-days: 14
+      semver-patch-days: 7
+    open-pull-requests-limit: 5
+    # Node.js ランタイムは .nvmrc / README で 20 LTS に固定しているため、
+    # @types/node の major bump (例: 20 → 25) は型と実行時の乖離を生む。
+    # minor / patch のみ追従する。
+    ignore:
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+    # PR スパムを避けるためグループ化
+    groups:
+      types:
+        patterns: ["@types/*"]
+      eslint:
+        patterns: ["eslint", "@typescript-eslint/*", "typescript-eslint"]
+      vitest:
+        patterns: ["vitest", "@vitest/*"]
+      testing-library:
+        patterns: ["@testing-library/*"]
+      react:
+        patterns: ["react", "react-dom", "@types/react", "@types/react-dom"]
+    commit-message:
+      prefix: "chore(deps)"
+      include: "scope"
+
+  # GitHub Actions の更新 (@v4 のような floating tag を最新 SHA へ昇格させるためにも有効)
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "Asia/Tokyo"
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "chore(ci)"
+      include: "scope"

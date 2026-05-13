@@ -1,0 +1,39 @@
+{
+  "name": "kodawari-hub",
+  "private": true,
+  "type": "module",
+  "packageManager": "yarn@4.5.1",
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "scripts": {
+    "lint": "eslint . --max-warnings=0",
+    "test": "vitest run",
+    "e2e": "yarn workspace @kodawari-hub/frontend e2e",
+    "dev:frontend": "yarn workspace @kodawari-hub/frontend dev",
+    "dev:backend": "yarn workspace @kodawari-hub/backend dev"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "@typescript-eslint/eslint-plugin": "^8.0.0",
+    "@typescript-eslint/parser": "^8.0.0",
+    "eslint": "^9.10.0",
+    "eslint-plugin-react": "^7.37.0",
+    "eslint-plugin-react-hooks": "^5.0.0",
+    "typescript": "^5.5.0",
+    "typescript-eslint": "^8.0.0",
+    "vitest": "^2.1.0"
+  },
+  "dependenciesMeta": {
+    "esbuild": {
+      "built": true
+    },
+    "sharp": {
+      "built": true
+    },
+    "workerd": {
+      "built": true
+    }
+  }
+}

@@ -1,0 +1,39 @@
+name = "kodawari-hub-backend"
+main = "src/index.ts"
+compatibility_date = "2026-05-12"
+
+# ---------------------------------------------------------------------------
+# ローカル開発用 (default env): `wrangler dev` で使用する。
+# ローカル D1 は `wrangler d1 create kodawari-hub-db` の出力 UUID を使う。
+# 本番デプロイは `[env.production]` 側を `--env production` 指定で利用する。
+# ---------------------------------------------------------------------------
+[[d1_databases]]
+binding = "DB"
+database_name = "kodawari-hub-db"
+database_id = "YOUR_LOCAL_D1_DATABASE_ID_HERE"
+migrations_dir = "migrations"
+
+# ---------------------------------------------------------------------------
+# 本番環境 (Cloudflare Workers + Workers Static Assets + 本番 D1)
+# 同一オリジン構成 (idea/session.md): 同じ Worker から `/api/*` は API、
+# それ以外は frontend/dist の静的アセットを配信する。
+#
+# 初回セットアップ:
+#   1) `corepack yarn workspace @kodawari-hub/backend exec wrangler login`
+#   2) `corepack yarn workspace @kodawari-hub/backend exec wrangler d1 create kodawari-hub-db-prod`
+#   3) 出力された database_id を下記 `database_id` 行に転記する。
+#   4) GitHub Secrets に CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID を登録する。
+# ---------------------------------------------------------------------------
+[env.production]
+name = "kodawari-hub"
+
+[env.production.assets]
+directory = "../frontend/dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "kodawari-hub-db-prod"
+database_id = "YOUR_PROD_D1_DATABASE_ID_HERE"
+migrations_dir = "migrations"

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <title>Kodawari Hub — Memphis × Liquid Glass</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: "Noto Sans JP", system-ui, -apple-system, sans-serif;
+      background: #f1e8d8;
+      min-height: 100vh;
+    }
+    * { box-sizing: border-box; }
+    #root, .kh-shell { min-height: 100vh; }
+  </style>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel" src="memphis-motifs.jsx"></script>
+  <script type="text/babel" src="kodawari-atoms.jsx"></script>
+  <script type="text/babel" src="kodawari-atelier.jsx"></script>
+  <script type="text/babel" src="tweaks-panel.jsx"></script>
+
+  <script type="text/babel">
+    const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+      "density": "medium",
+      "primary": "#A31E3A",
+      "background": "#f1e8d8"
+    }/*EDITMODE-END*/;
+
+    function App() {
+      const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
+
+      // Live-apply primary color override by writing a CSS variable
+      // (atelier component uses #A31E3A literals — we wrap & swap via filter
+      // only if user changes the brand color via tweaks).
+      React.useEffect(() => {
+        document.body.style.background = t.background;
+      }, [t.background]);
+
+      return (
+        <div className="kh-shell">
+          <KodawariAtelier density={t.density} />
+
+          <TweaksPanel title="Tweaks">
+            <TweakSection label="背景の密度">
+              <TweakRadio
+                value={t.density}
+                onChange={(v) => setTweak('density', v)}
+                options={[
+                  { value: 'low', label: '静か' },
+                  { value: 'medium', label: '標準' },
+                  { value: 'high', label: '賑やか' },
+                ]}
+              />
+            </TweakSection>
+            <TweakSection label="背景色">
+              <TweakColor
+                value={t.background}
+                onChange={(v) => setTweak('background', v)}
+                options={['#f1e8d8', '#f4ede1', '#ede4d3', '#fbf2e2']}
+              />
+            </TweakSection>
+          </TweaksPanel>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+/* 004-design-brushup:
+ *
+ * - Noto Sans JP セルフホスト読込（必要ウェイトのみ、font-display: swap）。
+ * - リキッドガラス用ユーティリティ + @supports フォールバック (FR-004 / FR-019)。
+ * - 3D フリップは純 CSS のまま (research 003 R6 踏襲)。
+ * - prefers-reduced-motion 集約ブロック (FR-019a / research 004 R9)。
+ *   新たにアニメーションを追加する際は、必ず本ブロックに対応クラスを追加して
+ *   モーション軽減環境で停止／瞬時化するようにすること。
+ */
+@import '@fontsource/noto-sans-jp/400.css';
+@import '@fontsource/noto-sans-jp/700.css';
+@import '@fontsource/noto-sans-jp/900.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* Tailwind の theme.extend.fontFamily.sans を全体既定に */
+  html {
+    font-family: 'Noto Sans JP', system-ui, -apple-system, sans-serif;
+  }
+  body {
+    background: #f1e8d8;
+    color: #231e1c;
+  }
+}
+
+@layer components {
+  /* リキッドガラス共通ユーティリティ (FR-004)。
+   * backdrop-filter 非対応環境では @supports not で半透明単色にフォールバック (FR-019)。
+   */
+  .kh-glass {
+    background: linear-gradient(
+      135deg,
+      rgba(255, 251, 243, 0.88) 0%,
+      rgba(252, 243, 230, 0.82) 100%
+    );
+    backdrop-filter: blur(20px) saturate(1.4);
+    -webkit-backdrop-filter: blur(20px) saturate(1.4);
+    border: 1px solid rgba(255, 255, 255, 0.75);
+  }
+  .kh-glass-tinted {
+    background: linear-gradient(
+      135deg,
+      rgba(255, 238, 232, 0.55) 0%,
+      rgba(248, 225, 220, 0.35) 100%
+    );
+    backdrop-filter: blur(20px) saturate(1.4);
+    -webkit-backdrop-filter: blur(20px) saturate(1.4);
+    border: 1px solid rgba(255, 255, 255, 0.55);
+  }
+  .kh-glass-deep {
+    background: linear-gradient(
+      135deg,
+      rgba(163, 30, 58, 0.85) 0%,
+      rgba(122, 16, 41, 0.92) 100%
+    );
+    backdrop-filter: blur(20px) saturate(1.4);
+    -webkit-backdrop-filter: blur(20px) saturate(1.4);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+  }
+  @supports not (backdrop-filter: blur(1px)) {
+    .kh-glass {
+      background: #fdf3ec;
+    }
+    .kh-glass-tinted {
+      background: #fbe6e0;
+    }
+    .kh-glass-deep {
+      background: #8a1931;
+    }
+  }
+
+  /* 3D 裏返しアニメーション (research 003 R6 / FR-010 踏襲) */
+  .card-3d-perspective {
+    perspective: 1000px;
+  }
+
+  .card-3d-inner {
+    transform-style: preserve-3d;
+    transition: transform 0.6s;
+  }
+
+  .card-3d-inner.card-3d-flipped {
+    transform: rotateY(180deg);
+  }
+
+  .card-3d-face {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  .card-3d-back {
+    transform: rotateY(180deg);
+  }
+}
+
+/* FR-019a: モーション軽減環境への一元対応。
+ * 新規アニメーションを追加した場合は、本ブロックに必ず対応クラスを追加すること。
+ */
+@media (prefers-reduced-motion: reduce) {
+  .card-3d-inner {
+    transition: none !important;
+  }
+}

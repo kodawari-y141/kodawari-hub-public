@@ -1,0 +1,138 @@
+openapi: 3.0.3
+info:
+  title: Kodawari Hub - List Kodawari (paginated)
+  version: 1.1.0
+  description: |
+    `GET /api/kodawari` のページネーション拡張版コントラクト。
+    既存契約からの差分:
+      - クエリ `offset` を追加（既定 0、非負整数）
+      - レスポンスに `total` を追加
+      - 並び順を `RANDOM()` から `created_at DESC, id DESC` の決定的順序へ変更
+      - `/api/kodawari/me` 系統は本フィーチャーで変更なし（本コントラクトの対象外）
+servers:
+  - url: /
+paths:
+  /api/kodawari:
+    get:
+      summary: 公開こだわり一覧をオフセット/リミット方式で取得
+      description: |
+        認証不要。新着順（created_at DESC, id DESC）で安定した並び順を返す。
+        UI の "もっと見る" は `offset += limit` で次ページを取得する。
+      parameters:
+        - in: query
+          name: offset
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+          description: 取得開始位置（0 起点）。未指定なら 0。
+          example: 12
+        - in: query
+          name: limit
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 50
+          description: 1 リクエストで取得する最大件数。1〜50 の整数。50 を超える値は 50 にクランプ。
+          example: 12
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KodawariListResponse'
+              examples:
+                first_page:
+                  summary: 初期ロード (12 件、総 124 件)
+                  value:
+                    items:
+                      - id: k_01HXYZ...
+                        nickname: みお
+                        frontText: 入浴後の保湿はバスタオル前に
+                        backText: 水気を残したまま 30 秒以内に塗るとしっとり感が違う
+                    total: 124
+                last_page:
+                  summary: 終端ページ (4 件残り、総 124 件、offset=120)
+                  value:
+                    items:
+                      - id: k_01HABC...
+                        nickname: えま
+                        frontText: タオルは一年で総入れ替え
+                        backText: ふんわり感は使い始め半年がピーク
+                    total: 124
+        '400':
+          description: バリデーションエラー
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                bad_offset:
+                  summary: offset が不正
+                  value:
+                    error:
+                      code: VALIDATION_ERROR
+                      message: offset must be a non-negative integer
+                bad_limit:
+                  summary: limit が不正
+                  value:
+                    error:
+                      code: VALIDATION_ERROR
+                      message: limit must be a positive number
+components:
+  schemas:
+    KodawariItem:
+      type: object
+      required: [id, nickname, frontText, backText]
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          description: KSUID 風のこだわり ID
+        nickname:
+          type: string
+          description: 作者ニックネーム
+          minLength: 1
+          maxLength: 20
+        frontText:
+          type: string
+          description: 表のこだわり本文
+          minLength: 1
+          maxLength: 100
+        backText:
+          type: string
+          description: 裏のこだわり本文
+          minLength: 1
+          maxLength: 100
+    KodawariListResponse:
+      type: object
+      required: [items, total]
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/KodawariItem'
+        total:
+          type: integer
+          minimum: 0
+          description: 全件数（フィルタなしの母集団）
+    ErrorResponse:
+      type: object
+      required: [error]
+      additionalProperties: false
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          additionalProperties: false
+          properties:
+            code:
+              type: string
+              enum: [VALIDATION_ERROR]
+            message:
+              type: string

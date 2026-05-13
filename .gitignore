@@ -1,0 +1,61 @@
+.claude/settings.local.json
+private/
+
+# Node / Yarn
+node_modules/
+.yarn/cache
+.yarn/install-state.gz
+.yarn/build-state.yml
+.yarn/unplugged
+.yarn/.cache
+
+# Build outputs
+dist/
+build/
+.wrangler/
+
+# Logs
+*.log
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.code-workspace
+
+# Local dev artifacts (curl 等の手動検証で発生するもの)
+session_cookie.txt
+
+# 開発ログ（ローカルメモ用、共有しない）
+dev-log.md
+
+# Design reference: standalone HTML mock catalog (>8MB, ローカル参照のみ)
+idea/design-brushup/standalone/
+
+# Env
+.env
+.env.local
+.env.*.local
+# Cloudflare Wrangler のローカルシークレット (絶対に push しない)
+.dev.vars
+.dev.vars.*
+
+# Test
+coverage/
+frontend/test-results/
+frontend/playwright-report/
+# Lighthouse / 一時計測結果置き場 (tasks.md T053b)
+.tmp/
+
+# Lint / build caches
+.eslintcache
+.vite/
+
+# Package manager logs
+yarn-error.log
+npm-debug.log*
+pnpm-debug.log*
+
+# TypeScript build info
+**/*.tsbuildinfo
